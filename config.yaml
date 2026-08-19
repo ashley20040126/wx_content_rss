@@ -1,0 +1,39 @@
+app:
+  timezone: Asia/Shanghai
+  max_age_hours: 48
+  max_articles_per_source: 20
+  request_timeout_seconds: 20
+  state_db: .data/state.sqlite3
+  state_retention_days: 90
+
+schedule:
+  # Docker 常驻模式每天在这个时间运行；GitHub Actions 的时间在 workflow 中配置。
+  time: "08:30"
+  run_on_start: false
+
+feishu:
+  webhook_url_env: FEISHU_WEBHOOK_URL
+  secret_env: FEISHU_SECRET
+  max_articles_per_message: 8
+  notify_on_error: true
+
+sources:
+  # feed_url 可以来自自建 we-mp-rss / WeRSS、Wechat2RSS，或其他标准 RSS 服务。
+  # 在上游服务中订阅公众号后，把该公众号的 RSS 地址填到这里。
+  - id: MP_WXS_3939738122
+    name: DataEye短剧出海
+    feed_url: http://localhost:8001/feed/MP_WXS_3939738122.rss
+    enabled: true
+    headers: {}
+
+  - id: MP_WXS_3926593258
+    name: 短剧内行人
+    feed_url: http://localhost:8001/feed/MP_WXS_3926593258.rss
+    enabled: true
+    headers: {}
+
+  - id: MP_WXS_3906677264
+    name: 短剧自习室
+    feed_url: http://localhost:8001/feed/MP_WXS_3906677264.rss
+    enabled: true
+    headers: {}

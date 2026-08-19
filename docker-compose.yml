@@ -1,0 +1,11 @@
+services:
+  wx-content-rss:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    volumes:
+      - ./config.yaml:/config/config.yaml:ro
+      - ./.data:/config/.data
+    command: ["--config", "/config/config.yaml", "schedule"]

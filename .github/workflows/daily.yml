@@ -1,0 +1,44 @@
+name: Daily WeChat RSS to Feishu
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 8 * * *"
+      timezone: "Asia/Shanghai"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-wx-content-rss
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Restore deduplication state
+        uses: actions/cache/restore@v4
+        with:
+          path: .data
+          key: wx-rss-state-${{ github.run_id }}
+          restore-keys: |
+            wx-rss-state-
+      - name: Install
+        run: pip install .
+      - name: Fetch and push
+        env:
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+          FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
+        run: wx-content-rss --config config.yaml run
+      - name: Save deduplication state
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: .data
+          key: wx-rss-state-${{ github.run_id }}
